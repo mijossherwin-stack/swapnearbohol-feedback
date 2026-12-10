@@ -236,7 +236,7 @@ function Dashboard({ onLogout }) {
 
       {!isRemote && (
         <div className="banner-error" style={{ background: "#fff3d6", color: "#8a5a00" }}>
-          Demo mode: data is stored only in this browser. Connect Neon (see README) so feedback from all visitors lands here.
+          Demo mode (laptop only): data is stored in this browser. The live site on Vercel saves all feedback to Supabase.
         </div>
       )}
       {error && <div className="banner-error" role="alert">{error}</div>}

@@ -8,9 +8,12 @@
 const LOCAL_ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || "admin123";
 
 // Database mode: set VITE_STORAGE=supabase. The site then talks to /api (Vercel functions),
-// which talk to the Neon database. Otherwise data stays in this browser.
-export const isRemote = ["supabase", "neon"].includes(import.meta.env.VITE_STORAGE);
-// Neon mode signs in with the admin password only (no email).
+// which talk to the Supabase database. Otherwise data stays in this browser.
+// The live site (npm run build, e.g. on Vercel) always saves to Supabase.
+// "npm run dev" on your laptop uses browser-only demo mode, unless VITE_STORAGE says otherwise.
+const storage = String(import.meta.env.VITE_STORAGE || "").toLowerCase();
+export const isRemote = storage ? storage !== "local" : import.meta.env.PROD;
+// Supabase mode signs in with the admin password only (no email).
 export const usesEmailLogin = false;
 
 const STORE_KEY = "snb_feedback_v1";
