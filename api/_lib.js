@@ -7,8 +7,17 @@ export const STATUSES = ["new", "reviewed", "resolved"];
 
 // Supabase database. Vercel's Supabase integration adds POSTGRES_URL for you.
 let client;
+// Vercel may add a prefix to the names (e.g. STORAGE_POSTGRES_URL or SUPABASE_POSTGRES_URL),
+// so look for any variable that ends in POSTGRES_URL or DATABASE_URL.
+function findDbUrl() {
+  const env = process.env;
+  if (env.POSTGRES_URL) return env.POSTGRES_URL;
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  const key = Object.keys(env).find((k) => /(POSTGRES_URL|DATABASE_URL)$/.test(k) && env[k]);
+  return key ? env[key] : "";
+}
 export function db() {
-  const url = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+  const url = findDbUrl();
   if (!url) throw new Error("No database connected. Add Supabase in Vercel > Storage.");
   // prepare:false is needed for Supabase's connection pooler; max:1 suits serverless.
   const local = /localhost|127\.0\.0\.1/.test(url);
