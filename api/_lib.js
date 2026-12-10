@@ -1,15 +1,19 @@
 // Shared helpers for the Vercel serverless functions (files starting with "_" are not routes).
-import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 import crypto from "node:crypto";
 
 export const ROLES = ["Student", "Teacher", "Visitor", "Other"];
 export const STATUSES = ["new", "reviewed", "resolved"];
 
+// Supabase database. Vercel's Supabase integration adds POSTGRES_URL for you.
+let client;
 export function db() {
-  // Works with a Neon database made from Vercel's Storage tab (it adds these for you).
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (!url) throw new Error("No database connected. Add one in Vercel → Storage.");
-  return neon(url);
+  const url = process.env.POSTGRES_URL || process.env.DATABASE_URL;
+  if (!url) throw new Error("No database connected. Add Supabase in Vercel > Storage.");
+  // prepare:false is needed for Supabase's connection pooler; max:1 suits serverless.
+  const local = /localhost|127\.0\.0\.1/.test(url);
+  client ??= postgres(url, { prepare: false, max: 1, ssl: local ? false : "require" });
+  return client;
 }
 
 export function send(res, status, data) {

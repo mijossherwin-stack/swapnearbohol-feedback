@@ -2,14 +2,14 @@
 //
 // Two modes, chosen automatically:
 //  - Local demo mode (default): data lives in this browser's localStorage.
-//  - Neon mode: set VITE_STORAGE=neon, and every visitor's feedback goes through
-//    /api (Vercel functions) to one shared Neon table. See README.md and neon.sql.
+//  - Supabase mode: set VITE_STORAGE=supabase, and every visitor's feedback goes through
+//    /api (Vercel functions) to one shared Supabase table. See README.md and supabase.sql.
 
 const LOCAL_ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD || "admin123";
 
-// Neon mode: set VITE_STORAGE=neon. The site then talks to /api (Vercel functions),
+// Database mode: set VITE_STORAGE=supabase. The site then talks to /api (Vercel functions),
 // which talk to the Neon database. Otherwise data stays in this browser.
-export const isRemote = import.meta.env.VITE_STORAGE === "neon";
+export const isRemote = ["supabase", "neon"].includes(import.meta.env.VITE_STORAGE);
 // Neon mode signs in with the admin password only (no email).
 export const usesEmailLogin = false;
 
