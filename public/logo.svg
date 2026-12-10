@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SwapNearBohol logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2fb67a"/>
+      <stop offset="1" stop-color="#0b6b4b"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4C19.3 4 9 14 9 26.4 9 42 32 60 32 60s23-18 23-33.6C55 14 44.7 4 32 4z" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 25h19l-5-5M43 33H24l5 5"/>
+  </g>
+</svg>
