@@ -12,7 +12,9 @@ export function db() {
   if (!url) throw new Error("No database connected. Add Supabase in Vercel > Storage.");
   // prepare:false is needed for Supabase's connection pooler; max:1 suits serverless.
   const local = /localhost|127\.0\.0\.1/.test(url);
-  client ??= postgres(url, { prepare: false, max: 1, ssl: local ? false : "require" });
+  // Drop extras like "?sslmode=require&supa=base-pooler.x" that Vercel adds; SSL is set below.
+  const cleanUrl = url.split("?")[0];
+  client ??= postgres(cleanUrl, { prepare: false, max: 1, ssl: local ? false : "require" });
   return client;
 }
 
@@ -61,4 +63,14 @@ export function clean(body = {}, { allowStatus = false } = {}) {
   if (!ROLES.includes(row.role)) throw new Error("Please choose a valid role.");
   if (!Number.isInteger(row.rating) || row.rating < 1 || row.rating > 5) throw new Error("Rating must be 1 to 5.");
   return row;
+}
+
+// Turn a database error into a message that says what to fix.
+export function explain(e) {
+  const m = String(e?.message || e);
+  if (/No database connected/.test(m)) return m;
+  if (/relation .*feedback.* does not exist/i.test(m)) return "The feedback table is missing. Run supabase.sql in the Supabase SQL Editor.";
+  if (/password authentication failed|Tenant or user not found/i.test(m)) return "Wrong database password or user in POSTGRES_URL.";
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|getaddrinfo|connect/i.test(m)) return "Can't reach the database. Check POSTGRES_URL in Vercel.";
+  return "Server error: " + m.slice(0, 200);
 }

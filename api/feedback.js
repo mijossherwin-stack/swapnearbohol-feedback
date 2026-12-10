@@ -4,7 +4,7 @@
 //   POST  (admin)   admin: add feedback with any status
 //   PATCH ?id=...   admin: edit feedback
 //   DELETE ?id=...  admin: delete feedback
-import { db, send, isAdmin, clean } from "./_lib.js";
+import { db, send, isAdmin, clean, explain } from "./_lib.js";
 
 export default async function handler(req, res) {
   try {
@@ -43,6 +43,7 @@ export default async function handler(req, res) {
     return send(res, 405, { error: "Method not allowed" });
   } catch (e) {
     const userError = /valid role|Rating must/.test(e.message);
-    return send(res, userError ? 400 : 500, { error: userError ? e.message : "Server error. Please try again." });
+    if (!userError) console.error("feedback api error:", e);
+    return send(res, userError ? 400 : 500, { error: userError ? e.message : explain(e) });
   }
 }
